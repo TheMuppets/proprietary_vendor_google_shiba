@@ -6,6 +6,9 @@ export BIN_DIR=/vendor/bin
 
 $BIN_DIR/mkdir -p $CHECKPOINT_DIR
 
+page_size=`getprop "ro.boot.hardware.cpu.pagesize"`
+family=`getprop "ro.boot.bootloader"`
+
 function copy_files_to_data()
 {
   block_device=$1
@@ -31,9 +34,13 @@ function copy_files_to_data()
   echo "Successfully copied $mount_point to $build_checkpoint"
 }
 
-copy_files_to_data "/dev/block/by-name/efs" "/mnt/vendor/efs"
-copy_files_to_data "/dev/block/by-name/efs_backup" "/mnt/vendor/efs_backup"
-copy_files_to_data "/dev/block/by-name/modem_userdata" "/mnt/vendor/modem_userdata"
-copy_files_to_data "/dev/block/by-name/persist" "/mnt/vendor/persist"
+if [[ "$family" == spacecraft* ]]; then
+  copy_files_to_data "/dev/block/by-name/persist" "/mnt/vendor/persist"
+else
+  copy_files_to_data "/dev/block/by-name/efs" "/mnt/vendor/efs"
+  copy_files_to_data "/dev/block/by-name/efs_backup" "/mnt/vendor/efs_backup"
+  copy_files_to_data "/dev/block/by-name/modem_userdata" "/mnt/vendor/modem_userdata"
+  copy_files_to_data "/dev/block/by-name/persist" "/mnt/vendor/persist"
+fi
 
 $BIN_DIR/fsync /data/vendor/copied
